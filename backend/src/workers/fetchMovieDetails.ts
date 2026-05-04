@@ -177,7 +177,7 @@ export const movieHandler = async (event: SQSEvent) => {
           const activity = new TreasureActivity({
             troveId: body.troveId,
             user: body.user,
-            message: `Added to treasure trove`,
+            message: `Added to Treasure Trove`,
           });
           await activity.save();
 
