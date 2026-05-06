@@ -55,4 +55,5 @@ metricsApp.use("/metrics", metricRouter);
 app.use(middleware.unknownEndpoint);
 app.use(middleware.errorHandler);
 
-export default { app, metricsApp };
+export { metricsApp };
+export default app;
