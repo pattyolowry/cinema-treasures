@@ -1,12 +1,15 @@
-import config from './utils/config';
-import app from './utils/app';
-import connectToDatabase from './utils/db';
+import config from "./utils/config";
+import app from "./utils/app";
+import connectToDatabase from "./utils/db";
 
 const start = async () => {
   try {
     await connectToDatabase(config.MONGODB_URI);
-    app.listen(config.PORT as number, '0.0.0.0', () => {
+    app.app.listen(config.PORT as number, "0.0.0.0", () => {
       console.log(`Server running on port ${config.PORT}`);
+    });
+    app.metricsApp.listen(config.METRICS_PORT as number, "127.0.0.1", () => {
+      console.log(`Metrics server running on port ${config.METRICS_PORT}`);
     });
   } catch (err) {
     console.error(err);

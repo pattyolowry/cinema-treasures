@@ -12,6 +12,7 @@ import helmet from "helmet";
 import cors from "cors";
 
 const app = express();
+const metricsApp = express();
 
 app.set("trust proxy", 1);
 
@@ -49,9 +50,9 @@ app.use("/treasures", treasureRouter);
 app.use("/awards", awardRouter);
 app.use("/blogs", blogRouter);
 app.use("/tmdb", tmdbRouter);
-app.use("/metrics", metricRouter);
+metricsApp.use("/metrics", metricRouter);
 
 app.use(middleware.unknownEndpoint);
 app.use(middleware.errorHandler);
 
-export default app;
+export default { app, metricsApp };

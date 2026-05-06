@@ -1,6 +1,7 @@
 import "dotenv/config";
 
 const PORT = process.env.PORT || 3003;
+const METRICS_PORT = process.env.METRICS_PORT || 9091;
 const TMDB_API_KEY = process.env.TMDB_API_KEY;
 const AWS_REGION = process.env.AWS_REGION;
 const SQS_QUEUE_URL = process.env.SQS_QUEUE_URL;
@@ -30,6 +31,7 @@ if (!JWT_SECRET) {
 export default {
   MONGODB_URI,
   PORT,
+  METRICS_PORT,
   JWT_SECRET,
   TMDB_API_KEY,
   AWS_REGION,
