@@ -36,6 +36,7 @@ app.use(
 // Middleware
 app.use(helmet());
 app.use(express.json());
+app.use(middleware.metricsMiddleware);
 app.use(middleware.requestLogger);
 app.use(middleware.tokenExtractor);
 

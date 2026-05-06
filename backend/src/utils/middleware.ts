@@ -6,6 +6,7 @@ import { rateLimit } from "express-rate-limit";
 import { RequestHandler } from "express";
 import multer from "multer";
 import { z } from "zod";
+import { httpRequestsTotal } from "../services/metricService";
 
 const requestLogger = (
   request: Request,
@@ -113,6 +114,24 @@ const apiLimiter = rateLimit({
   },
 }) as unknown as RequestHandler;
 
+const metricsMiddleware = (req: Request, res: Response, next: NextFunction) => {
+  // Record metrics after the response is sent
+  res.on("finish", () => {
+    // Normalize routes with :ids to limit cardinality
+    const route = req.route?.path
+      ? `${req.baseUrl}${req.route.path}`
+      : req.path;
+
+    // Increment total request counter
+    httpRequestsTotal.inc({
+      method: req.method,
+      route,
+      status_code: res.statusCode,
+    });
+  });
+  next();
+};
+
 export default {
   requestLogger,
   unknownEndpoint,
@@ -120,4 +139,5 @@ export default {
   tokenExtractor,
   userExtractor,
   apiLimiter,
+  metricsMiddleware,
 };
