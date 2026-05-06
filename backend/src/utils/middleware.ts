@@ -6,7 +6,10 @@ import { rateLimit } from "express-rate-limit";
 import { RequestHandler } from "express";
 import multer from "multer";
 import { z } from "zod";
-import { httpRequestsTotal } from "../services/metricService";
+import {
+  httpRequestsTotal,
+  httpRequestDuration,
+} from "../services/metricService";
 
 const requestLogger = (
   request: Request,
@@ -115,20 +118,32 @@ const apiLimiter = rateLimit({
 }) as unknown as RequestHandler;
 
 const metricsMiddleware = (req: Request, res: Response, next: NextFunction) => {
+  // Use high-resolution start time for accurate measurement
+  const start = process.hrtime.bigint();
+
   // Record metrics after the response is sent
   res.on("finish", () => {
     // Normalize routes with :ids to limit cardinality
     const route = req.route?.path
       ? `${req.baseUrl}${req.route.path}`
-      : req.path;
+      : "unmatched_route";
 
-    // Increment total request counter
-    httpRequestsTotal.inc({
+    // Labels used by metrics
+    const labels = {
       method: req.method,
       route,
       status_code: res.statusCode,
-    });
+    };
+
+    // Increment total request counter
+    httpRequestsTotal.inc(labels);
+
+    // Record request duration in seconds from nanoseconds
+    const durationNs = process.hrtime.bigint() - start;
+    const durationSec = Number(durationNs) / 1e9;
+    httpRequestDuration.observe(labels, durationSec);
   });
+
   next();
 };
 
