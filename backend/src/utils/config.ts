@@ -9,6 +9,7 @@ const VAPID_PUBLIC_KEY = process.env.VAPID_PUBLIC_KEY;
 const VAPID_PRIVATE_KEY = process.env.VAPID_PRIVATE_KEY;
 const SUPPORT_EMAIL = process.env.SUPPORT_EMAIL;
 const OMDB_API_KEY = process.env.OMDB_API_KEY;
+const METRICS_API_TOKEN = process.env.METRICS_API_TOKEN;
 
 const MONGODB_URI =
   process.env.NODE_ENV === "test"
@@ -40,4 +41,5 @@ export default {
   VAPID_PRIVATE_KEY,
   SUPPORT_EMAIL,
   OMDB_API_KEY,
+  METRICS_API_TOKEN,
 };

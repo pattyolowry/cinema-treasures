@@ -8,7 +8,7 @@ const start = async () => {
     app.app.listen(config.PORT as number, "0.0.0.0", () => {
       console.log(`Server running on port ${config.PORT}`);
     });
-    app.metricsApp.listen(config.METRICS_PORT as number, "127.0.0.1", () => {
+    app.metricsApp.listen(config.METRICS_PORT as number, "0.0.0.0", () => {
       console.log(`Metrics server running on port ${config.METRICS_PORT}`);
     });
   } catch (err) {
