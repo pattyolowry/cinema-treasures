@@ -7,6 +7,7 @@ import awardRouter from "../routes/awards";
 import tmdbRouter from "../routes/tmdb";
 import healthRouter from "../routes/health";
 import blogRouter from "../routes/blogs";
+import metricRouter from "../routes/metrics";
 import helmet from "helmet";
 import cors from "cors";
 
@@ -47,6 +48,7 @@ app.use("/treasures", treasureRouter);
 app.use("/awards", awardRouter);
 app.use("/blogs", blogRouter);
 app.use("/tmdb", tmdbRouter);
+app.use("/metrics", metricRouter);
 
 app.use(middleware.unknownEndpoint);
 app.use(middleware.errorHandler);
