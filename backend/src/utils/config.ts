@@ -1,6 +1,7 @@
 import "dotenv/config";
 
 const PORT = process.env.PORT || 3003;
+const METRICS_PORT = process.env.METRICS_PORT || 9091;
 const TMDB_API_KEY = process.env.TMDB_API_KEY;
 const AWS_REGION = process.env.AWS_REGION;
 const SQS_QUEUE_URL = process.env.SQS_QUEUE_URL;
@@ -8,6 +9,7 @@ const VAPID_PUBLIC_KEY = process.env.VAPID_PUBLIC_KEY;
 const VAPID_PRIVATE_KEY = process.env.VAPID_PRIVATE_KEY;
 const SUPPORT_EMAIL = process.env.SUPPORT_EMAIL;
 const OMDB_API_KEY = process.env.OMDB_API_KEY;
+const METRICS_API_TOKEN = process.env.METRICS_API_TOKEN;
 
 const MONGODB_URI =
   process.env.NODE_ENV === "test"
@@ -30,6 +32,7 @@ if (!JWT_SECRET) {
 export default {
   MONGODB_URI,
   PORT,
+  METRICS_PORT,
   JWT_SECRET,
   TMDB_API_KEY,
   AWS_REGION,
@@ -38,4 +41,5 @@ export default {
   VAPID_PRIVATE_KEY,
   SUPPORT_EMAIL,
   OMDB_API_KEY,
+  METRICS_API_TOKEN,
 };
