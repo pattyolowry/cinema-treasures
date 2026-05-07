@@ -26,3 +26,20 @@ export const httpRequestDuration = new client.Histogram({
   buckets: [0.001, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10],
   registers: [register],
 });
+
+// External API Requests Counter
+export const externalApiRequestsTotal = new client.Counter({
+  name: "external_api_requests_total",
+  help: "Total number of external API requests",
+  labelNames: ["service", "endpoint", "status_code"],
+  registers: [register],
+});
+
+// External API Requests Duration
+export const externalApiRequestsDuration = new client.Histogram({
+  name: "external_api_request_duration_seconds",
+  help: "External API request duration in seconds",
+  labelNames: ["service", "endpoint", "status_code"],
+  buckets: [0.001, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10],
+  registers: [register],
+});
