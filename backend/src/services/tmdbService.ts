@@ -6,7 +6,10 @@ import {
 } from "../types";
 import config from "../utils/config";
 import axios from "axios";
-import { externalApiRequestsTotal } from "./metricService";
+import {
+  externalApiRequestsTotal,
+  externalApiRequestsDuration,
+} from "./metricService";
 
 const baseUrl = "https://api.themoviedb.org/3";
 
@@ -43,6 +46,7 @@ const getReleaseDates = async (id: string) => {
 };
 
 async function sendRequest(endpoint: string, label: string) {
+  const start = process.hrtime.bigint();
   try {
     const response = await axios.get<
       | TmdbSearchResults
@@ -51,11 +55,18 @@ async function sendRequest(endpoint: string, label: string) {
       | TmdbReleaseResults
     >(`${baseUrl}${endpoint}`, apiConfig);
 
-    externalApiRequestsTotal.inc({
+    const labels = {
       service: "tmdb",
       endpoint: label,
       status_code: response.status,
-    });
+    };
+
+    externalApiRequestsTotal.inc(labels);
+
+    // Record request duration in seconds from nanoseconds
+    const durationNs = process.hrtime.bigint() - start;
+    const durationSec = Number(durationNs) / 1e9;
+    externalApiRequestsDuration.observe(labels, durationSec);
 
     return response.data;
   } catch (error) {
@@ -65,11 +76,18 @@ async function sendRequest(endpoint: string, label: string) {
     } else {
       statusCode = "500";
     }
-    externalApiRequestsTotal.inc({
+
+    const labels = {
       service: "tmdb",
       endpoint: label,
       status_code: statusCode,
-    });
+    };
+    externalApiRequestsTotal.inc(labels);
+
+    // Record request duration in seconds from nanoseconds
+    const durationNs = process.hrtime.bigint() - start;
+    const durationSec = Number(durationNs) / 1e9;
+    externalApiRequestsDuration.observe(labels, durationSec);
 
     console.log("error fetching tmdb data");
     return { error: "error fetching tmdb data" };
