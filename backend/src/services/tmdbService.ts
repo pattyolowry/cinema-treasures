@@ -6,6 +6,7 @@ import {
 } from "../types";
 import config from "../utils/config";
 import axios from "axios";
+import { externalApiRequestsTotal } from "./metricService";
 
 const baseUrl = "https://api.themoviedb.org/3";
 
@@ -14,21 +15,13 @@ const apiConfig = {
 };
 
 const searchMovie = async (text: string) => {
-  const { data } = await axios.get<TmdbSearchResults>(
-    `${baseUrl}/search/movie?query=${encodeURIComponent(text)}`,
-    apiConfig,
-  );
-
-  return data;
+  const endpoint = `/search/movie?query=${encodeURIComponent(text)}`;
+  return await sendRequest(endpoint, "/search/movie");
 };
 
 const getMovieDetails = async (id: string) => {
-  const { data } = await axios.get<TmdbMovieDetails>(
-    `${baseUrl}/movie/${id}`,
-    apiConfig,
-  );
-
-  return data;
+  const endpoint = `/movie/${id}`;
+  return await sendRequest(endpoint, "/movie/:id");
 };
 
 const getMovieCredits = async (id: string) => {
@@ -48,6 +41,40 @@ const getReleaseDates = async (id: string) => {
 
   return data;
 };
+
+async function sendRequest(endpoint: string, label: string) {
+  try {
+    const response = await axios.get<
+      | TmdbSearchResults
+      | TmdbMovieDetails
+      | TmdbMovieCredits
+      | TmdbReleaseResults
+    >(`${baseUrl}${endpoint}`, apiConfig);
+
+    externalApiRequestsTotal.inc({
+      service: "tmdb",
+      endpoint: label,
+      status_code: response.status,
+    });
+
+    return response.data;
+  } catch (error) {
+    let statusCode;
+    if (axios.isAxiosError(error)) {
+      statusCode = error.response?.status;
+    } else {
+      statusCode = "500";
+    }
+    externalApiRequestsTotal.inc({
+      service: "tmdb",
+      endpoint: label,
+      status_code: statusCode,
+    });
+
+    console.log("error fetching tmdb data");
+    return { error: "error fetching tmdb data" };
+  }
+}
 
 export default {
   searchMovie,
