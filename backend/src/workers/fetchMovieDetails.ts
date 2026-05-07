@@ -77,6 +77,9 @@ export const movieHandler = async (event: SQSEvent) => {
           movie.tmdbId.toString(),
         );
 
+        if ("error" in movieDetails) {
+          throw new Error("Error fetching tmdb data");
+        }
         console.log("Fetched movie details from tmdb");
 
         // IMDB ID

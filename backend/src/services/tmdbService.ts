@@ -19,12 +19,12 @@ const apiConfig = {
 
 const searchMovie = async (text: string) => {
   const endpoint = `/search/movie?query=${encodeURIComponent(text)}`;
-  return await sendRequest(endpoint, "/search/movie");
+  return await sendRequest<TmdbSearchResults>(endpoint, "/search/movie");
 };
 
 const getMovieDetails = async (id: string) => {
   const endpoint = `/movie/${id}`;
-  return await sendRequest(endpoint, "/movie/:id");
+  return await sendRequest<TmdbMovieDetails>(endpoint, "/movie/:id");
 };
 
 const getMovieCredits = async (id: string) => {
@@ -45,15 +45,10 @@ const getReleaseDates = async (id: string) => {
   return data;
 };
 
-async function sendRequest(endpoint: string, label: string) {
+async function sendRequest<T>(endpoint: string, label: string) {
   const start = process.hrtime.bigint();
   try {
-    const response = await axios.get<
-      | TmdbSearchResults
-      | TmdbMovieDetails
-      | TmdbMovieCredits
-      | TmdbReleaseResults
-    >(`${baseUrl}${endpoint}`, apiConfig);
+    const response = await axios.get<T>(`${baseUrl}${endpoint}`, apiConfig);
 
     const labels = {
       service: "tmdb",
