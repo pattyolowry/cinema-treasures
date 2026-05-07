@@ -18,6 +18,9 @@ const main = async () => {
         movie.tmdbId.toString(),
       );
 
+      if ("error" in movieDetails) {
+        throw new Error(`unable to fetch tmdb details for ID ${movie.tmdbId}`);
+      }
       movie.imdbId = movieDetails.imdb_id;
 
       // // Description / overview
