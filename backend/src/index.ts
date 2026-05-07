@@ -1,6 +1,6 @@
+import connectToDatabase from "./utils/db";
 import config from "./utils/config";
 import app from "./utils/app";
-import connectToDatabase from "./utils/db";
 
 const start = async () => {
   try {

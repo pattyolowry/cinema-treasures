@@ -1,4 +1,7 @@
 import mongoose from "mongoose";
+import { mongooseMetricsPlugin } from "./mongooseMetrics";
+
+mongoose.plugin(mongooseMetricsPlugin);
 
 const connectToDatabase = async (uri: string) => {
   try {
