@@ -21,15 +21,16 @@ export const mongooseMetricsPlugin = (schema: Schema) => {
 
       dbOperationsTotal.inc(labels);
     });
-
-    schema.post("save", function (this) {
-      const labels = {
-        operation,
-        collection: this.collection.name ?? "unknown",
-        status: "success",
-      };
-
-      dbOperationsTotal.inc(labels);
-    });
   }
+
+  schema.post("save", function (this) {
+    if (this.$isSubdocument) return;
+    const labels = {
+      operation: "save",
+      collection: this.collection?.name ?? "unknown",
+      status: "success",
+    };
+
+    dbOperationsTotal.inc(labels);
+  });
 };
