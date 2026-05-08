@@ -1,5 +1,8 @@
 import { Schema } from "mongoose";
-import { dbOperationsTotal } from "../services/metricService";
+import {
+  dbOperationsTotal,
+  dbOperationsDuration,
+} from "../services/metricService";
 
 export const mongooseMetricsPlugin = (schema: Schema) => {
   const trackedQueryOperations = [
@@ -12,7 +15,11 @@ export const mongooseMetricsPlugin = (schema: Schema) => {
   ] as const;
 
   for (const operation of trackedQueryOperations) {
-    schema.post(operation, function (this) {
+    schema.pre(operation, function (this: any) {
+      this._metricsStart = process.hrtime.bigint();
+    });
+
+    schema.post(operation, function (this: any) {
       const labels = {
         operation,
         collection: this.model?.collection?.name ?? "unknown",
@@ -20,8 +27,19 @@ export const mongooseMetricsPlugin = (schema: Schema) => {
       };
 
       dbOperationsTotal.inc(labels);
+
+      const start = this._metricsStart;
+      if (!start) {
+        return;
+      }
+      const durationSec = Number(process.hrtime.bigint() - start) / 1e9;
+      dbOperationsDuration.observe(labels, durationSec);
     });
   }
+
+  schema.pre("save", function (this) {
+    this._metricsStart = process.hrtime.bigint();
+  });
 
   schema.post("save", function (this) {
     if (this.$isSubdocument) return;
@@ -32,5 +50,12 @@ export const mongooseMetricsPlugin = (schema: Schema) => {
     };
 
     dbOperationsTotal.inc(labels);
+
+    const start = this._metricsStart as bigint | undefined;
+    if (!start) {
+      return;
+    }
+    const durationSec = Number(process.hrtime.bigint() - start) / 1e9;
+    dbOperationsDuration.observe(labels, durationSec);
   });
 };
