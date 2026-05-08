@@ -10,6 +10,7 @@ import {
   externalApiRequestsTotal,
   externalApiRequestsDuration,
 } from "./metricService";
+import { logger } from "../utils/logger";
 
 const baseUrl = "https://api.themoviedb.org/3";
 
@@ -64,10 +65,10 @@ async function sendRequest<T>(endpoint: string, label: string) {
     externalApiRequestsDuration.observe(labels, durationSec);
 
     return response.data;
-  } catch (error) {
+  } catch (err) {
     let statusCode;
-    if (axios.isAxiosError(error)) {
-      statusCode = error.response?.status;
+    if (axios.isAxiosError(err)) {
+      statusCode = err.response?.status;
     } else {
       statusCode = "500";
     }
@@ -84,7 +85,7 @@ async function sendRequest<T>(endpoint: string, label: string) {
     const durationSec = Number(durationNs) / 1e9;
     externalApiRequestsDuration.observe(labels, durationSec);
 
-    console.log("error fetching tmdb data");
+    logger.error({ err }, "error fetching tmdb data");
     return { error: "error fetching tmdb data" };
   }
 }
