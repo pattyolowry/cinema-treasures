@@ -21,7 +21,7 @@ const productionTransport = pino.transport({
         },
         labels: {
           service: "cinema-treasures-backend",
-          env: process.env.NODE_ENV || "production",
+          env: "production",
         },
         batching: {
           interval: 5,
