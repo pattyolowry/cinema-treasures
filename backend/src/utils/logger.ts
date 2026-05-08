@@ -1,31 +1,82 @@
 import pino from "pino";
 import pinoHttp from "pino-http";
 import { Request } from "express";
+import config from "./config";
 
-export const logger = pino({
-  level: process.env.LOG_LEVEL || "info",
-  formatters: {
-    level(label) {
-      return { level: label };
+const productionTransport = pino.transport({
+  targets: [
+    {
+      target: "pino/file",
+      options: {
+        destination: 1, // stdout
+      },
     },
-  },
-  base: {
-    service: "cinema-treasures-backend",
-    env: process.env.NODE_ENV,
-  },
-  timestamp: pino.stdTimeFunctions.isoTime,
-  transport:
-    process.env.NODE_ENV === "development"
-      ? {
-          target: "pino-pretty",
-          options: {
-            colorize: true,
-            translateTime: "SYS:standard",
-            ignore: "pid,hostname",
-          },
-        }
-      : undefined,
+    {
+      target: "pino-loki",
+      options: {
+        host: config.LOKI_HOST,
+        basicAuth: {
+          username: config.LOKI_USERNAME,
+          password: config.LOKI_TOKEN,
+        },
+        labels: {
+          service: "cinema-treasures-backend",
+          env: process.env.NODE_ENV || "production",
+        },
+        batching: {
+          interval: 5,
+          maxBufferSize: 1000,
+        },
+      },
+    },
+  ],
 });
+
+const developmentTransport = pino.transport({
+  targets: [
+    {
+      target: "pino-pretty",
+      options: {
+        colorize: true,
+        translateTime: "SYS:standard",
+        ignore: "pid,hostname",
+      },
+    },
+    // {
+    //   target: "pino-loki",
+    //   level: "info",
+    //   options: {
+    //     host: config.LOKI_HOST,
+    //     basicAuth: {
+    //       username: config.LOKI_USERNAME,
+    //       password: config.LOKI_TOKEN,
+    //     },
+    //     labels: {
+    //       service: "cinema-treasures-backend",
+    //       env: "development",
+    //     },
+    //     batching: {
+    //       interval: 5,
+    //       maxBufferSize: 1000,
+    //     },
+    //   },
+    // },
+  ],
+});
+
+export const logger = pino(
+  {
+    level: process.env.LOG_LEVEL || "info",
+    base: {
+      service: "cinema-treasures-backend",
+      env: process.env.NODE_ENV,
+    },
+    timestamp: pino.stdTimeFunctions.epochTime,
+  },
+  process.env.NODE_ENV === "production"
+    ? productionTransport
+    : developmentTransport,
+);
 
 export const httpLogger = pinoHttp({
   logger,
