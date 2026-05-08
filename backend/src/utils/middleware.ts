@@ -11,20 +11,6 @@ import {
   httpRequestDuration,
 } from "../services/metricService";
 
-const requestLogger = (
-  request: Request,
-  _res: Response,
-  next: NextFunction,
-) => {
-  if (process.env.NODE_ENV != "test") {
-    console.log("Method:", request.method);
-    console.log("Path:  ", request.path);
-    console.log("---");
-  }
-
-  next();
-};
-
 const unknownEndpoint = (_req: Request, response: Response) => {
   response.status(404).send({ error: "unknown endpoint" });
 };
@@ -148,7 +134,6 @@ const metricsMiddleware = (req: Request, res: Response, next: NextFunction) => {
 };
 
 export default {
-  requestLogger,
   unknownEndpoint,
   errorHandler,
   tokenExtractor,

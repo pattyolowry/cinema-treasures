@@ -10,6 +10,7 @@ import blogRouter from "../routes/blogs";
 import metricRouter from "../routes/metrics";
 import helmet from "helmet";
 import cors from "cors";
+import { httpLogger } from "./logger";
 
 const app = express();
 
@@ -42,12 +43,13 @@ app.use((req, res, next) => {
   }
   return middleware.metricsMiddleware(req, res, next);
 });
-//app.use(middleware.metricsMiddleware);
-app.use(middleware.requestLogger);
+
 app.use(middleware.tokenExtractor);
 
 // Routes
 app.use("/health", healthRouter);
+app.use("/metrics", metricRouter);
+app.use(httpLogger); // Don't log requests to /health and /metrics
 app.use("/", middleware.apiLimiter);
 app.use("/history", historyRouter);
 app.use("/users", userRouter);
@@ -55,7 +57,6 @@ app.use("/treasures", treasureRouter);
 app.use("/awards", awardRouter);
 app.use("/blogs", blogRouter);
 app.use("/tmdb", tmdbRouter);
-app.use("/metrics", metricRouter);
 
 app.use(middleware.unknownEndpoint);
 app.use(middleware.errorHandler);
