@@ -24,7 +24,10 @@ const findAndUpdateLinkedMovie = async (entry: NewTreasure) => {
   if (entry.movie.tmdbId) {
     movie = await Movie.findOne({ tmdbId: entry.movie.tmdbId });
   } else {
-    movie = await Movie.findOne({ title: entry.movie.title });
+    movie = await Movie.findOne({
+      title: entry.movie.title,
+      yearReleased: entry.movie.yearReleased,
+    });
   }
   if (movie) {
     movie.yearReleased = entry.movie.yearReleased;
